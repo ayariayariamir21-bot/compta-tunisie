@@ -27,8 +27,11 @@ final class TrustProxies
         $configured = config('trusted_proxies.addresses');
 
         if (is_string($configured) && trim($configured) !== '') {
+            // "*" means "trust whoever connects to us" (the platform's load
+            // balancer). Symfony expects the REMOTE_ADDR keyword for that: a
+            // literal "*" is treated as an IP and never matches.
             $proxies = trim($configured) === '*'
-                ? ['*']
+                ? ['REMOTE_ADDR']
                 : array_values(array_filter(array_map(
                     fn (string $proxy): string => trim($proxy),
                     explode(',', $configured),
