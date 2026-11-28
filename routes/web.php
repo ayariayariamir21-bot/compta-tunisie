@@ -21,7 +21,7 @@ use App\Livewire\Reports\VatReport;
 use App\Livewire\System\Monitoring;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
 
 Route::get('health', HealthController::class)
     ->name('health');

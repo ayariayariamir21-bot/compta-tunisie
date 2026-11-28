@@ -242,7 +242,7 @@ function createForeignDraft(string $kind, Company $company): object
 // ---------------------------------------------------------------------------
 
 it('applies baseline security headers to every response', function () {
-    get(route('home'))
+    get(route('login'))
         ->assertOk()
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -253,13 +253,13 @@ it('applies baseline security headers to every response', function () {
 it('applies CSP outside local and HSTS in production', function () {
     $this->app->detectEnvironment(fn (): string => 'staging');
 
-    get(route('home'))
+    get(route('login'))
         ->assertHeader('Content-Security-Policy')
         ->assertHeaderMissing('Strict-Transport-Security');
 
     $this->app->detectEnvironment(fn (): string => 'production');
 
-    get(route('home'))
+    get(route('login'))
         ->assertHeader('Content-Security-Policy')
         ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 });
