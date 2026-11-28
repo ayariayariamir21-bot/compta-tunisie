@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // MySQL DDL is not transactional: an earlier failed run (index name
+        // too long) could leave this table half-created without its migration
+        // record. It cannot hold data in that state, so start clean.
+        Schema::dropIfExists('journal_entries');
+
         Schema::create('journal_entries', function (Blueprint $table) {
             $table->id();
 
