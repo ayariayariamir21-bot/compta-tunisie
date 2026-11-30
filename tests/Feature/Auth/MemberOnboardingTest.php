@@ -6,9 +6,11 @@ use App\Livewire\Companies\Members;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
 use Livewire\Livewire;
 
@@ -129,7 +131,7 @@ it('shows the members link in the menu to administrators only', function () {
 
 it('lets an operator set a password with hidden input', function () {
     $this->artisan('app:set-password', ['email' => strtoupper($this->admin->email)])
-        ->expectsQuestion('Nouveau mot de passe (8 caractères minimum)', 'NouveauMdp2026')
+        ->expectsQuestion('Nouveau mot de passe', 'NouveauMdp2026')
         ->expectsQuestion('Confirmez le mot de passe', 'NouveauMdp2026')
         ->assertSuccessful();
 
@@ -138,7 +140,18 @@ it('lets an operator set a password with hidden input', function () {
 
 it('refuses mismatched passwords', function () {
     $this->artisan('app:set-password', ['email' => $this->admin->email])
-        ->expectsQuestion('Nouveau mot de passe (8 caractères minimum)', 'NouveauMdp2026')
+        ->expectsQuestion('Nouveau mot de passe', 'NouveauMdp2026')
         ->expectsQuestion('Confirmez le mot de passe', 'Autre2026xx')
+        ->assertFailed();
+});
+
+it('applies the production password policy when setting a password', function () {
+    $this->app->detectEnvironment(fn (): string => 'production');
+    AppServiceProvider::class;
+    Password::defaults(fn () => Password::min(12)->mixedCase()->numbers());
+
+    $this->artisan('app:set-password', ['email' => $this->admin->email])
+        ->expectsQuestion('Nouveau mot de passe', 'court1')
+        ->expectsQuestion('Confirmez le mot de passe', 'court1')
         ->assertFailed();
 });

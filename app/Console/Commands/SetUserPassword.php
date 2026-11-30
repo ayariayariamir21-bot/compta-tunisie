@@ -29,7 +29,7 @@ final class SetUserPassword extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('Nouveau mot de passe (8 caractères minimum)');
+        $password = (string) $this->secret('Nouveau mot de passe');
         $confirmation = (string) $this->secret('Confirmez le mot de passe');
 
         if ($password !== $confirmation) {
@@ -38,7 +38,7 @@ final class SetUserPassword extends Command
             return self::FAILURE;
         }
 
-        $validator = Validator::make(['password' => $password], ['password' => ['required', Password::min(8)]]);
+        $validator = Validator::make(['password' => $password], ['password' => ['required', Password::defaults()]]);
         if ($validator->fails()) {
             $this->error($validator->errors()->first('password'));
 
